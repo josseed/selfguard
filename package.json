@@ -1,8 +1,9 @@
 {
   "name": "selfguard",
-  "version": "0.22.0",
+  "version": "0.22.1",
   "description": "Local-first guard that watches every JavaScript, Python, Rust and Go repo you work on and alerts you about vulnerable or malicious dependencies.",
   "license": "MIT",
+  "author": "José Zúñiga",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/josseed/selfguard.git"
@@ -37,18 +38,29 @@
   "keywords": [
     "security",
     "vulnerabilities",
+    "vulnerability-scanner",
+    "dependency-scanner",
     "supply-chain",
+    "supply-chain-security",
     "malware",
+    "malicious-packages",
     "osv",
     "audit",
-    "javascript",
     "npm",
+    "pnpm",
+    "yarn",
+    "bun",
+    "javascript",
     "python",
     "pypi",
     "rust",
     "cargo",
     "go",
+    "github-actions",
     "mcp",
+    "ai-agents",
+    "macos",
+    "local-first",
     "cli"
   ],
   "devDependencies": {

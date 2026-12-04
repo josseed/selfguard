@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-04
+
+### Changed
+
+- Package metadata: more keywords (`vulnerability-scanner`, `dependency-scanner`,
+  `supply-chain-security`, `github-actions`, `ai-agents` and others) and an `author` field, so the
+  package is easier to find on npm.
+- The README links to the npm package page and to the source on GitHub.
+
 ## [0.22.0] - 2026-11-28
 
 ### Added

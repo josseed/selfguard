@@ -23,6 +23,7 @@
 npm install -g selfguard && selfguard setup
 ```
 
+Also on npm: **[npmjs.com/package/selfguard](https://www.npmjs.com/package/selfguard)**.
 Or get the **[Mac app](https://github.com/josseed/selfguard/releases/latest)**: menu bar,
 dashboard and notifications, everything bundled. Local-first: only package names and versions
 (including private ones) ever leave your machine.
@@ -85,6 +86,9 @@ scheduling are macOS-only for now.
 npm install -g selfguard
 selfguard setup
 ```
+
+The package lives at [npmjs.com/package/selfguard](https://www.npmjs.com/package/selfguard),
+and its source at [github.com/josseed/selfguard](https://github.com/josseed/selfguard).
 
 `setup` is a small terminal UI. Pick the folders where you keep your code, and selfguard scans
 them. It then offers to install the shell hook and background watching with notifications.
