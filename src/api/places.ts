@@ -10,6 +10,7 @@ import { notify } from "../notify.ts";
 import { tildify } from "../report.ts";
 import { loadState, updateState } from "../state.ts";
 import { addRoot, discoverNew, type DiscoverResult } from "./roots.ts";
+import { isWithin } from "../pathcmp.ts";
 
 // ---------- find my projects (whole home folder) ----------
 
@@ -110,10 +111,10 @@ export async function autoDiscover(opts: { force?: boolean; notify?: boolean } =
   if (!release) throw new ApiError("busy", "a search is already running");
   try {
     const home = homedir();
-    const protectedAllowed = cfg.roots.some((r) => PROTECTED.some((p) => r.path === join(home, p) || r.path.startsWith(join(home, p) + "/")));
+    const protectedAllowed = cfg.roots.some((r) => PROTECTED.some((p) => isWithin(r.path, join(home, p))));
     const scan = await findEverywhere({ skipProtected: process.platform === "darwin" && !protectedAllowed });
     const dismissed = loadState().dismissedPlaces ?? [];
-    const fresh = scan.places.filter((p) => p.recommended && !dismissed.some((d) => p.path === d || p.path.startsWith(d + "/")));
+    const fresh = scan.places.filter((p) => p.recommended && !dismissed.some((d) => isWithin(p.path, d)));
     if (fresh.length === 0) return { ran: true, reason: null, added: [], scan };
     const res = await applyPlaces(fresh.map((p) => ({ path: p.path, depth: p.depth })));
     const added = fresh.map((p) => ({ path: p.path, depth: p.depth, active: p.active, projects: p.projects }));

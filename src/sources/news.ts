@@ -8,6 +8,7 @@ import type { SourceOutcome } from "./scan.ts";
 import { listSources } from "./store.ts";
 import type { SourceKind, SourceRecord, SourceWarning } from "./types.ts";
 import { warningKey } from "./warnings.ts";
+import { isWithin, samePath } from "../pathcmp.ts";
 
 export const KIND_LABEL: Record<SourceKind, string> = { ci: "CI workflows", agents: "agent tools", host: "this machine" };
 
@@ -53,7 +54,7 @@ export function sourceNews(outcomes: SourceOutcome[], activeDays: number, dismis
 
 /** A warning's identity relative to its root, to match it across checkouts of a repo. */
 const relKey = (kind: SourceKind, root: string, w: SourceWarning): string =>
-  warningKey(kind, { ...w, file: w.file.startsWith(`${root}/`) ? w.file.slice(root.length + 1) : w.file });
+  warningKey(kind, { ...w, file: isWithin(w.file, root) && !samePath(w.file, root) ? w.file.slice(root.length + 1) : w.file });
 
 /**
  * Warnings that already exist in another checkout of the same repo aren't news there (a pull

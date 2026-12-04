@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- **Path checks no longer assume `/` as the separator.** Checks such as "is this folder inside
+  the home folder or a watched folder" now follow the platform rules: on Windows both `\` and `/`
+  separate folders and case doesn't matter. Before, `selfguard_roots_add` over MCP refused every
+  folder on Windows. macOS and Linux behave as before. First step towards Windows support (#60).
+- Tests on Windows no longer read the real home folder (`os.homedir()` follows `HOME` there
+  too), and the MCP test closes its server when an assertion fails instead of hanging the suite.
+
 ## [0.22.1] - 2026-12-04
 
 ### Changed

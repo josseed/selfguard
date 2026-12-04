@@ -86,32 +86,38 @@ test("MCP server: initialize, list tools, call a tool, report tool errors", asyn
     throw new Error(`no response for ${id}`);
   };
 
-  send({ id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } } });
-  const init = await waitFor(1);
-  assert.equal(init.result.protocolVersion, "2025-06-18");
-  assert.equal(init.result.serverInfo.name, "selfguard");
-  assert.match(init.result.instructions, /guide for AI agents/);
-  send({ method: "notifications/initialized" });
+  // Close the server even when an assertion fails: a live child keeps node --test waiting.
+  const closed = new Promise((r) => child.on("close", r));
+  try {
+    send({ id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } } });
+    const init = await waitFor(1);
+    assert.equal(init.result.protocolVersion, "2025-06-18");
+    assert.equal(init.result.serverInfo.name, "selfguard");
+    assert.match(init.result.instructions, /guide for AI agents/);
+    send({ method: "notifications/initialized" });
 
-  send({ id: 2, method: "tools/list" });
-  const names = (await waitFor(2)).result.tools.map((t: any) => t.name);
-  for (const n of ["selfguard_status", "selfguard_attention", "selfguard_check", "selfguard_project_report", "selfguard_scan", "selfguard_where", "selfguard_forget", "selfguard_machines", "selfguard_machines_sync", "selfguard_machines_peers"]) {
-    assert.ok(names.includes(n), n);
+    send({ id: 2, method: "tools/list" });
+    const names = (await waitFor(2)).result.tools.map((t: any) => t.name);
+    for (const n of ["selfguard_status", "selfguard_attention", "selfguard_check", "selfguard_project_report", "selfguard_scan", "selfguard_where", "selfguard_forget", "selfguard_machines", "selfguard_machines_sync", "selfguard_machines_peers"]) {
+      assert.ok(names.includes(n), n);
+    }
+
+    send({ id: 3, method: "tools/call", params: { name: "selfguard_roots_add", arguments: { path: code } } });
+    const call = await waitFor(3);
+    assert.equal(call.result.isError, false);
+    assert.equal(call.result.structuredContent.roots[0].path, code);
+
+    send({ id: 4, method: "tools/call", params: { name: "selfguard_project_report", arguments: { path: "/nope" } } });
+    const failed = await waitFor(4);
+    assert.equal(failed.result.isError, true);
+    assert.match(failed.result.content[0].text, /not_found/);
+
+    send({ id: 5, method: "does/not/exist" });
+    assert.equal((await waitFor(5)).error.code, -32601);
+  } finally {
+    child.stdin.end();
+    const timer = setTimeout(() => child.kill(), 5000);
+    await closed;
+    clearTimeout(timer);
   }
-
-  send({ id: 3, method: "tools/call", params: { name: "selfguard_roots_add", arguments: { path: code } } });
-  const call = await waitFor(3);
-  assert.equal(call.result.isError, false);
-  assert.equal(call.result.structuredContent.roots[0].path, code);
-
-  send({ id: 4, method: "tools/call", params: { name: "selfguard_project_report", arguments: { path: "/nope" } } });
-  const failed = await waitFor(4);
-  assert.equal(failed.result.isError, true);
-  assert.match(failed.result.content[0].text, /not_found/);
-
-  send({ id: 5, method: "does/not/exist" });
-  assert.equal((await waitFor(5)).error.code, -32601);
-
-  child.stdin.end();
-  await new Promise((r) => child.on("close", r));
 });

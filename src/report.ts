@@ -4,6 +4,7 @@ import { ecosystemOf, packageKey, type Ecosystem } from "./lockfile/types.ts";
 import { compareVersions, isValidVersion } from "./versions.ts";
 import { clean } from "./sanitize.ts";
 import { packagesOf, type Finding, type RepoRecord } from "./store.ts";
+import { isWithin } from "./pathcmp.ts";
 
 function useColor(stream: NodeJS.WriteStream): boolean {
   return Boolean(stream.isTTY) && !process.env.NO_COLOR && process.env.TERM !== "dumb";
@@ -45,7 +46,7 @@ export function severityLabel(s: Severity, c: Painter): string {
 
 export function tildify(p: string): string {
   const home = homedir();
-  return p === home || p.startsWith(`${home}/`) ? `~${p.slice(home.length)}` : p;
+  return isWithin(p, home) ? `~${p.slice(home.length)}` : p;
 }
 
 export function countBySeverity(findings: Finding[]): Partial<Record<Severity, number>> {

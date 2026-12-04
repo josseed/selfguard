@@ -16,6 +16,7 @@ import {
   type ShareRequestInfo,
 } from "../share.ts";
 import { tailnet, type TailnetState } from "../tailnet.ts";
+import { isWithin, samePath } from "../pathcmp.ts";
 
 // ---------- other machines ----------
 
@@ -126,7 +127,7 @@ export async function revokeShareGrant(idOrName: string): Promise<{ revoked: boo
 /** This machine's watched folders, to suggest when approving a request. */
 export function shareSuggestions(): Array<{ path: string; depth: number }> {
   const home = homedir();
-  return loadConfig().roots.map((r) => ({ path: r.path === home ? "~" : r.path.startsWith(`${home}/`) ? `~${r.path.slice(home.length)}` : r.path, depth: r.depth }));
+  return loadConfig().roots.map((r) => ({ path: samePath(r.path, home) ? "~" : isWithin(r.path, home) ? `~${r.path.slice(home.length)}` : r.path, depth: r.depth }));
 }
 
 /**

@@ -6,6 +6,7 @@ import { activeKinds } from "./registry.ts";
 import type { SourceOutcome } from "./scan.ts";
 import { forgetSource, listSources, saveSource } from "./store.ts";
 import { gitRootOf, machineTarget, repoTarget, sourceInputs, watchPathsFor, type SourceInput } from "./targets.ts";
+import { isWithin } from "../pathcmp.ts";
 
 registerBuiltinExtractors();
 
@@ -55,7 +56,7 @@ export function forgetSourcesOf(forgottenPaths: string[], trackedProjectPaths: s
   const candidates = new Set(gitRootsOf(forgottenPaths));
   // A folder already gone has no git root to find: use the records around it.
   for (const rec of listSources({ scope: "repo" })) {
-    if (forgottenPaths.some((p) => p === rec.path || p.startsWith(`${rec.path}/`))) candidates.add(rec.path);
+    if (forgottenPaths.some((p) => isWithin(p, rec.path))) candidates.add(rec.path);
   }
   const out: string[] = [];
   for (const root of candidates) {

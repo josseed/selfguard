@@ -11,6 +11,7 @@ import { parseJsonc, stripJsonc } from "./jsonc.ts";
 import { parseLaunch } from "./launchers.ts";
 import { cachedVersion, type NpxCache } from "./npx-cache.ts";
 import { jsonKeyOffset, lineAt, members, rootObject, specLine, tomlHeaderOffset, valueAt } from "./lines.ts";
+import { isWithin, samePath } from "../../pathcmp.ts";
 
 const MAX_SERVERS = 500;
 const MAX_PROJECTS = 2000;
@@ -70,7 +71,7 @@ function tables(cfg: AgentConfig, data: Obj, text: string, home: string): Server
       if (!servers || Object.keys(servers).length === 0) continue;
       byPath ??= json ? keysOf(root.get("projects")) : new Map();
       const own = members(json, valueAt(json, byPath.get(path))).get("mcpServers");
-      const project = path === home ? "~" : path.startsWith(`${home}/`) ? `~/${path.slice(home.length + 1)}` : path;
+      const project = samePath(path, home) ? "~" : isWithin(path, home) ? `~/${path.slice(home.length + 1)}` : path;
       out.push({ servers, from: Math.max(0, own ?? byPath.get(path) ?? 0), keys: keysOf(own), project });
     }
   }

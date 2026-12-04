@@ -13,6 +13,7 @@ import { findEverywhere, watchTargets } from "./api.ts";
 import { announce } from "./announce.ts";
 import { listRepos, saveRepo } from "./store.ts";
 import { confirm, fitStart, isPrintable, readKeys, Screen, withSpinner } from "./tui.ts";
+import { isFsRoot, samePath } from "./pathcmp.ts";
 
 const out = process.stdout;
 
@@ -93,7 +94,7 @@ async function pickRoots(initial: Root[], exclude: string[], suggested: Root[] =
         const dir = normalizeDir(input);
         if (!dir) {
           message = `Not a folder: ${input}`;
-        } else if (dir === homedir() || dir === "/") {
+        } else if (samePath(dir, homedir()) || isFsRoot(dir)) {
           message = "Pick a more specific folder than your whole home directory.";
         } else {
           add(dir, true, DEFAULT_DEPTH);

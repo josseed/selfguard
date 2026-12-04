@@ -8,6 +8,7 @@ import type { Alert } from "./alerts.ts";
 import { clean } from "./sanitize.ts";
 import { alertWorthy } from "./sources/warnings.ts";
 import type { SourceScope, SourceWarning } from "./sources/types.ts";
+import { isWithin, samePath } from "./pathcmp.ts";
 
 export interface RiskNews {
   /** Repo group key (as alerts and the activity feed use), or the machine-scope key. */
@@ -48,7 +49,7 @@ function bySource(news: RiskNews[], pick: (n: RiskNews) => SourceWarning[]): Arr
     let g = groups.get(id);
     if (!g) groups.set(id, (g = { ...n, list: [], ids: new Set() }));
     for (const w of ws) {
-      const rel = [w.rule, w.file.startsWith(`${n.path}/`) ? w.file.slice(n.path.length + 1) : w.file, w.key ?? ""].join("|");
+      const rel = [w.rule, isWithin(w.file, n.path) && !samePath(w.file, n.path) ? w.file.slice(n.path.length + 1) : w.file, w.key ?? ""].join("|");
       if (g.ids.has(rel)) continue;
       g.ids.add(rel);
       g.list.push(w);

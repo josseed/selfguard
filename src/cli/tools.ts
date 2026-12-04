@@ -6,6 +6,7 @@ import * as api from "../api.ts";
 import { paint, severityLabel, tildify, type Painter } from "../report.ts";
 import { clean } from "../sanitize.ts";
 import { emit, JSON_OPT, out } from "./output.ts";
+import { isWithin, samePath } from "../pathcmp.ts";
 
 const CERTAINTY: Record<api.SourceFindingReport["certainty"], string> = {
   confirmed: "",
@@ -16,7 +17,7 @@ const CERTAINTY: Record<api.SourceFindingReport["certainty"], string> = {
 const WARNING_RANK: Record<api.SourceReport["warnings"][number]["severity"], number> = { high: 0, moderate: 1, low: 2 };
 
 function where(file: string, line: number, root: string): string {
-  const rel = file.startsWith(`${root}/`) ? relative(root, file) : tildify(file);
+  const rel = isWithin(file, root) && !samePath(file, root) ? relative(root, file) : tildify(file);
   return `${clean(rel, 200)}${line > 0 ? `:${line}` : ""}`;
 }
 

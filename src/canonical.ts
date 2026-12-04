@@ -17,6 +17,7 @@ import { activityOf } from "./activity.ts";
 import { readRegularFile } from "./fsutil.ts";
 import type { RepoIdentity } from "./repoid.ts";
 import { checkoutId, repoKeyOf, type RepoRecord } from "./store.ts";
+import { segments } from "./pathcmp.ts";
 
 /** default-branch / branch: git checkouts; folder: no git; copy: a folder copying a project. */
 export type CheckoutRole = "default-branch" | "branch" | "folder" | "copy";
@@ -115,7 +116,7 @@ export function similarity(a: RepoRecord, b: RepoRecord): number {
   return common / (x.size + y.size - common);
 }
 
-const depth = (p: string): number => p.split("/").length;
+const depth = (p: string): number => segments(p).length;
 const at = (repo: RepoIdentity | null): number => (repo?.lastActivity ? Date.parse(repo.lastActivity) : 0);
 
 /**

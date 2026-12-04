@@ -12,6 +12,7 @@ import type { RepoIdentity } from "../repoid.ts";
 import { checkoutId, findingKey, identityOf, listAllRepos, repoKeyOf, type Finding } from "../store.ts";
 import { dismissalsFor, summarize } from "./common.ts";
 import type { ProjectSummary, RepoGroup } from "./shapes.ts";
+import { isWithin, lastSegment, samePath, segmentsBelow } from "../pathcmp.ts";
 
 // ---------- operations ----------
 
@@ -19,13 +20,13 @@ import type { ProjectSummary, RepoGroup } from "./shapes.ts";
 export function folderOf(path: string, roots: string[]): { path: string; label: string } | null {
   const tilde = (p: string): string => {
     const h = homedir();
-    return p === h ? "~" : p.startsWith(`${h}/`) ? `~${p.slice(h.length)}` : p;
+    return samePath(p, h) ? "~" : isWithin(p, h) ? `~${p.slice(h.length)}` : p;
   };
   const root = roots
-    .filter((r) => path === r || path.startsWith(r.endsWith("/") ? r : `${r}/`))
+    .filter((r) => isWithin(path, r))
     .sort((a, b) => b.length - a.length)[0];
   if (root === undefined) return null;
-  const rest = path.slice(root.length).split("/").filter(Boolean);
+  const rest = segmentsBelow(path, root);
   if (rest.length <= 1) return { path: root, label: tilde(root) };
   const dir = join(root, rest[0]!);
   return { path: dir, label: rest[0]! };
@@ -59,7 +60,7 @@ export function getStatus(opts: { onlyVulnerable?: boolean } = {}): { repos: Rep
     const key = place?.key ?? repoKeyOf(p, p.repo);
     let g = groups.get(key);
     if (!g) {
-      const label = place?.label ?? p.repo?.label ?? (p.path.split("/").pop() || p.path);
+      const label = place?.label ?? p.repo?.label ?? lastSegment(p.path);
       g = {
         group: { key, label, machine: p.machine, active: false, dismissedAt: dismissed.get(key) ?? null, worstSeverity: null, vulnerablePackages: 0, inactiveCheckouts: 0, folder: null, checkouts: [] },
         rep: null,
@@ -164,7 +165,7 @@ export function getAttention(): Array<AttentionRepo & { key: string; path: strin
     if (findings.length === 0) continue;
     out.push({
       key: p.key,
-      label: `${rec.machine ? `${rec.machine} · ` : ""}${p.label ?? repo?.label ?? (rec.path.split("/").pop() || rec.path)}`,
+      label: `${rec.machine ? `${rec.machine} · ` : ""}${p.label ?? repo?.label ?? lastSegment(rec.path)}`,
       path: rec.path,
       machine: rec.machine ?? null,
       branch: repo?.branch ?? null,

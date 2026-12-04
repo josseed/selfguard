@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { atomicWrite, isObject, readJsonFile } from "./fsutil.ts";
 import { stateRoot } from "./paths.ts";
+import { isWithin } from "./pathcmp.ts";
 
 export interface Root {
   path: string;
@@ -203,7 +204,7 @@ export function loadConfig(): Config {
 }
 
 export function isExcluded(path: string, exclude: readonly string[]): boolean {
-  return exclude.some((e) => path === e || path.startsWith(e.endsWith("/") ? e : `${e}/`));
+  return exclude.some((e) => isWithin(path, e));
 }
 
 /**

@@ -19,6 +19,7 @@ import { riskNews, sourceNews } from "./sources/news.ts";
 import { loadState, updateState } from "./state.ts";
 import { liveDismissals, trackedActivity } from "./dismiss.ts";
 import { checkoutId, findingKey, identityOf, listAllRepos, repoKeyOf, type RepoRecord } from "./store.ts";
+import { lastSegment } from "./pathcmp.ts";
 
 const keyOf = (rec: RepoRecord): string => repoKeyOf(rec, identityOf(rec));
 
@@ -121,7 +122,7 @@ export async function announce(outcomes: ScanOutcome[], opts: { notify?: boolean
   for (const n of news) {
     const base = {
       at,
-      repo: n.repo?.label ?? n.path.split("/").pop() ?? n.path,
+      repo: n.repo?.label ?? lastSegment(n.path),
       repoKey: n.repo?.key ?? `path:${n.path}`,
       path: n.path,
       ...(n.machine ? { machine: n.machine } : {}),

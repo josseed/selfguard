@@ -7,6 +7,7 @@ import { ApiError } from "../errors.ts";
 import { LOCKFILES } from "../lockfile/detect.ts";
 import { loadState } from "../state.ts";
 import { listRepos } from "../store.ts";
+import { isFsRoot } from "../pathcmp.ts";
 
 const PROJECT_FILES = ["package.json", ...LOCKFILES.map(([f]) => f)];
 
@@ -111,7 +112,7 @@ export function listDirectories(path?: string): DirectoryListing {
   const LIMIT = 500;
   return {
     path: dir,
-    parent: dir === "/" ? null : dirname(dir),
+    parent: isFsRoot(dir) ? null : dirname(dir),
     home: homedir(),
     dirs: dirs.slice(0, LIMIT).map((name) => {
       const full = join(dir, name);

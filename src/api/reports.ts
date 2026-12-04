@@ -8,6 +8,7 @@ import { loadRepo } from "../store.ts";
 import { resolveProject, toReport } from "./common.ts";
 import type { ProjectReport, RepoGroup, VulnerablePackage } from "./shapes.ts";
 import { getStatus } from "./status.ts";
+import { lastSegment } from "../pathcmp.ts";
 
 export interface RepoPackage extends VulnerablePackage {
   /** Checkouts where this exact version is installed. */
@@ -81,7 +82,7 @@ function machineHost(name: string): string | null {
 export function getReportMarkdown(path: string): { markdown: string; packages: number } {
   const report = getReport(path);
   const markdown = renderMarkdown({
-    label: report.repo?.label ?? (report.path.split("/").pop() || report.path),
+    label: report.repo?.label ?? lastSegment(report.path),
     checkouts: [{ path: report.path, machine: null, host: null, branch: report.repo?.branch ?? null, lockfile: report.lockfile, lockType: report.lockType, scannedAt: report.scannedAt }],
     packages: report.vulnerable,
   });

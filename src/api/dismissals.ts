@@ -4,6 +4,7 @@ import { loadConfig, normalizeDir, saveConfig } from "../config.ts";
 import { liveDismissals, pruneDismissals, trackedActivity } from "../dismiss.ts";
 import { ApiError } from "../errors.ts";
 import { getStatus } from "./status.ts";
+import { isWithin } from "../pathcmp.ts";
 
 // ---------- dismissed repos ----------
 
@@ -46,7 +47,7 @@ export function resolveRepoKey(target: string): string {
   const repos = getStatus().repos;
   if (repos.some((g) => g.key === target) || loadConfig().dismissed.some((d) => d.key === target)) return target;
   const abs = normalizeDir(target) ?? resolve(target);
-  const inside = (dir: string): boolean => abs === dir || abs.startsWith(`${dir}/`);
+  const inside = (dir: string): boolean => isWithin(abs, dir);
   const hit = repos
     .flatMap((g) => g.checkouts.filter((k) => !k.machine && inside(k.path)).map((k) => ({ key: g.key, len: k.path.length })))
     .sort((x, y) => y.len - x.len)[0];

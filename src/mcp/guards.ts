@@ -9,6 +9,7 @@ import * as api from "../api.ts";
 import { expandHome, isExcluded, normalizeDir } from "../config.ts";
 import { listSources } from "../sources/store.ts";
 import { warningId, warningKey } from "../sources/warnings.ts";
+import { isFsRoot, samePath } from "../pathcmp.ts";
 
 /** Makes selfguard watch or alert less: clients ask the user first. */
 export const REDUCES = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
@@ -54,7 +55,7 @@ export function watchableRoot(path: string): string {
     if (e instanceof api.ApiError) throw e;
     throw new api.ApiError("not_found", `not a directory: ${path}`);
   }
-  if (real === "/" || real === home) throw new api.ApiError("invalid", "refusing to watch / or the home folder: pick a folder inside it");
+  if (isFsRoot(real) || samePath(real, home)) throw new api.ApiError("invalid", "refusing to watch / or the home folder: pick a folder inside it");
   if (!isExcluded(real, [home])) throw new api.ApiError("invalid", "only folders inside the home folder can be added over MCP: the user adds others in the selfguard app or with `selfguard roots add`");
   return path;
 }

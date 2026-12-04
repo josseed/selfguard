@@ -11,6 +11,7 @@ import { scanProjects } from "../scan.ts";
 import { listRepos, saveRepo } from "../store.ts";
 import { forget, unexclude } from "./roots.ts";
 import { folderOf, folderRoots } from "./status.ts";
+import { isWithin, samePath, segmentsBelow } from "../pathcmp.ts";
 
 export interface IgnoreResult {
   path: string;
@@ -90,10 +91,10 @@ async function rediscover(path: string): Promise<number> {
   const known = new Set(listRepos().map((r) => r.path));
   const found = new Map<string, Awaited<ReturnType<typeof discover>>[number]>();
   for (const r of cfg.roots) {
-    const inside = path === r.path || path.startsWith(r.path.endsWith("/") ? r.path : `${r.path}/`);
+    const inside = isWithin(path, r.path);
     const start = inside ? path : isExcluded(r.path, [path]) ? r.path : null;
     if (!start || !existsSync(start)) continue;
-    const depth = inside ? r.depth - (path === r.path ? 0 : path.slice(r.path.length).split("/").filter(Boolean).length) : r.depth;
+    const depth = inside ? r.depth - (samePath(path, r.path) ? 0 : segmentsBelow(path, r.path).length) : r.depth;
     if (depth < 0) continue;
     for (const p of await discover(start, { depth, exclude: cfg.exclude })) if (!known.has(p.root)) found.set(p.root, p);
   }
