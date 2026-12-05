@@ -64,8 +64,8 @@
     "cli"
   ],
   "devDependencies": {
-    "@types/node": "24.19.2",
-    "fast-check": "4.10.3",
+    "@types/node": "24.19.4",
+    "fast-check": "4.11.0",
     "typescript": "7.0.2"
   }
 }
